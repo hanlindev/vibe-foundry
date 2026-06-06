@@ -1,0 +1,26 @@
+id: api-healthcheck
+name: Healthcheck Endpoint
+framework: fastapi
+category: API
+status: stable
+version: 1.0.0
+description: |
+  A simple healthcheck endpoint that returns a customizable JSON response.
+  Useful for load balancer health checks, monitoring, and basic service verification.
+
+dependencies:
+  python:
+    - fastapi>=0.109.0
+
+endpoints:
+  - method: GET
+    path: /health
+    description: Healthcheck endpoint returning customizable JSON response
+
+files:
+  - __init__.py
+  - router.py
+  - models.py
+
+auto_register: true
+router_prefix: /health

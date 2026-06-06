@@ -34,6 +34,31 @@ vibe-foundry/
 
 ---
 
+## ⚠️ Prerequisites
+
+**FastAPI Modules:** User must have an existing FastAPI project before copying modules.
+
+Initialize a FastAPI project first:
+```bash
+# Create project
+uv init
+uv add fastapi uvicorn
+
+# Create main.py
+cat > main.py << 'EOF'
+from fastapi import FastAPI
+app = FastAPI()
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+EOF
+```
+
+**Next.js Modules:** User must have an existing Next.js project.
+
+---
+
 ## 🚀 Getting Started (For AI Agents)
 
 ### Read These Files in Order:

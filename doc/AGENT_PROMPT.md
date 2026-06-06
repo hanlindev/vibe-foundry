@@ -6,6 +6,25 @@ This is a **Shadcn-style repository** for framework-specific opinionated modules
 
 ---
 
+## ⚠️ Prerequisite Check
+
+**Before selecting modules, verify the user has an existing project:**
+
+- **FastAPI:** User must have a FastAPI project initialized with `main.py`
+- **Next.js:** User must have a Next.js project initialized
+
+If user doesn't have a project, guide them to create one first:
+
+```bash
+# FastAPI project setup
+uv init
+uv add fastapi uvicorn
+```
+
+Then create `main.py` with basic FastAPI app structure.
+
+---
+
 ## 📋 Step 1: Gather Requirements
 
 **Ask the user to provide:**
