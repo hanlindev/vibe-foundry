@@ -11,7 +11,8 @@ Each module in this **Shadcn-style repository** follows a standardized structure
 fastapi/modules/
 ├── MODULE_ID/                # kebab-case, e.g., auth-jwt, llm-mistral
 │   ├── __init__.py           # Module initialization
-│   ├── README.md             # **Required** - Module documentation
+│   ├── module.yml           # **Required** - Structured module metadata
+│   ├── README.md             # **Required** - Human-readable documentation
 │   ├── router.py             # FastAPI router (if API endpoints)
 │   ├── service.py            # Business logic
 │   ├── models.py             # Pydantic models/schemas
@@ -23,8 +24,9 @@ fastapi/modules/
 
 ```
 nextjs/modules/
-├── MODULE_ID/                # kebab-case, e.g., auth-jwt, chat-ui
-│   ├── README.md             # **Required** - Module documentation
+├── MODULE_ID/                # kebab-case, e.g., chat-ui, auth-jwt
+│   ├── module.yml           # **Required** - Structured module metadata
+│   ├── README.md             # **Required** - Human-readable documentation
 │   ├── components/
 │   │   └── ...
 │   ├── lib/
@@ -37,216 +39,357 @@ nextjs/modules/
 └── ...
 ```
 
+--- 
+
+## 📄 module.yml Format (Required)
+
+Every module **must** include a `module.yml` file with structured metadata. This file is used by AI agents and tooling for module discovery and validation.
+
+### Required Fields
+
+```yaml
+# Module identity
+id: auth-jwt                    # kebab-case module ID
+name: JWT Authentication        # Human-readable name
+framework: fastapi             # fastapi | nextjs
+category: Authentication        # Category from classification table
+status: stable                 # stable | beta | experimental
+
+# Metadata
+version: 1.0.0
+maintainer: @username           # optional
+description: |                # Brief description (1-2 sentences)
+  JWT token-based authentication module for FastAPI with token
+  generation, validation, and refresh support.
+
+# Dependencies
+dependencies:                 # List of package dependencies
+  python:                      # Python packages (FastAPI)
+    - pyjwt>=2.8.0
+    - python-multipart>=0.0.6
+  npm: []                      # npm packages (Next.js)
+
+# Configuration
+env_vars:                      # Environment variables
+  JWT_SECRET_KEY: ""           # Required: Secret key for signing tokens
+  JWT_ALGORITHM: "HS256"       # Optional: Algorithm (default: HS256)
+  JWT_EXPIRE_MINUTES: 30       # Optional: Token expiry in minutes
+
+# API Information (if applicable)
+endpoints:                    # List of API endpoints
+  - method: POST
+    path: /api/v1/auth/login
+    description: Authenticate and receive JWT token
+  - method: POST
+    path: /api/v1/auth/refresh
+    description: Refresh access token
+
+# Module contents
+files:                         # Files included in this module
+  - __init__.py
+  - router.py
+  - service.py
+  - models.py
+  - config.py
+
+# Integration
+auto_register: true           # Whether module has auto-register function
+router_prefix: /api/v1/auth    # Recommended router prefix
+```
+
+### FastAPI module.yml Example
+
+```yaml
+id: api-cors
+name: CORS Middleware
+framework: fastapi
+category: API
+status: stable
+version: 1.0.0
+description: Configurable CORS middleware for FastAPI applications.
+
+dependencies:
+  python: []
+  npm: []
+
+env_vars:
+  CORS_ORIGINS: "http://localhost:3000,http://localhost:8080"
+  CORS_ALLOW_METHODS: "GET,POST,PUT,DELETE"
+  CORS_ALLOW_HEADERS: "*"
+  CORS_ALLOW_CREDENTIALS: "true"
+
+endpoints: []
+
+files:
+  - __init__.py
+  - router.py
+  - config.py
+
+auto_register: true
+router_prefix: null
+```
+
+### Next.js module.yml Example
+
+```yaml
+id: chat-ui
+name: Chat UI Components
+framework: nextjs
+category: LLM
+status: stable
+version: 1.0.0
+description: Pre-built chat interface components for Next.js with streaming support.
+
+dependencies:
+  python: []
+  npm:
+    - react-markdown>=9.0.0
+    - highlight.js>=11.0.0
+
+env_vars: {}
+
+endpoints: []
+
+files:
+  - components/ChatContainer.tsx
+  - components/MessageBubble.tsx
+  - hooks/useChatStream.ts
+  - types/chat.ts
+  - index.ts
+
+auto_register: false
+router_prefix: null
+```
+
 ---
 
 ## 📄 README.md Format (Required)
 
-Every module **must** include a `README.md` with the following sections:
+Every module **must** include a `README.md` with human-readable documentation. Unlike `module.yml` which contains structured metadata, the README.md focuses on usage, examples, and detailed explanations.
 
-### 1. Metadata
+### Recommended Sections
+
+#### 1. Overview
 ```markdown
 # Module: MODULE_ID
 
-**Framework**: fastapi | nextjs
-**Category**: Category Name (Auth, Database, LLM, etc.)
-**Status**: stable | beta | experimental
-**Maintainer**: @username (optional)
+JWT token-based authentication for FastAPI applications.
 ```
 
-### 2. Description
+#### 2. Features
 ```markdown
-## Description
+## Features
 
-Brief explanation of what this module provides.
-
-- Feature 1
-- Feature 2
-- Feature 3
+- Token generation and validation
+- Configurable expiry and algorithms
+- Token refresh support
+- Role-based access control (optional)
 ```
 
-### 3. Dependencies
+#### 3. Quick Start
 ```markdown
-## Dependencies
+## Quick Start
 
-### Python Packages (FastAPI)
-```
-package1>=1.0.0
-package2>=2.0.0
-```
-
-### npm Packages (Next.js)
+### Install dependencies
 ```bash
-npm install package1 package2
+uv add pyjwt python-multipart
 ```
 
-### Environment Variables
-```bash
-MODULE_VARIABLE=default_value
-ANOTHER_VAR=default_value
-```
-```
+### Register the module
+```python
+from your_project.modules.auth_jwt import router as auth_router
 
-### 4. Installation
-```markdown
-## Installation
-
-### FastAPI
-```bash
-# Copy module from repository to your project
-cp -r vibe-foundry/fastapi/modules/MODULE_ID/ YOUR_PROJECT/path/to/modules/MODULE_ID/
-
-# Install dependencies
-uv add package1 package2
-
-# Register module in your FastAPI app
-from your_project.path.to.modules.MODULE_ID import router as MODULE_ID_router
-app.include_router(MODULE_ID_router, prefix="/api/v1/MODULE_ID")
-```
-
-### Next.js
-```bash
-# Copy module from repository to your project
-cp -r vibe-foundry/nextjs/modules/MODULE_ID/ YOUR_PROJECT/path/to/modules/MODULE_ID/
-
-# Install dependencies
-pnpm add package1 package2
-
-# Import in your component
-import { Component } from 'your-project/path/to/modules/MODULE_ID'
+app.include_router(auth_router, prefix="/api/v1/auth")
 ```
 ```
 
-### 5. Usage
+#### 4. Usage
 ```markdown
 ## Usage
 
-### Basic Example
+### Basic authentication
 
 ```python
-# FastAPI example
-from your_project.path.to.modules.MODULE_ID.service import some_function
+from your_project.modules.auth_jwt.service import create_access_token, verify_token
 
-result = some_function(param1, param2)
-```
+# Create a token for user
+token = create_access_token(data={"sub": "username"})
 
-```typescript
-// Next.js example
-import { useModuleHook } from 'your-project/path/to/modules/MODULE_ID/hooks'
-
-const { data } = useModuleHook()
+# Verify a token
+user = verify_token(token)
 ```
 
 ### Configuration
 
-```python
-# In your FastAPI app
-from your_project.path.to.modules.MODULE_ID.config import Settings
+Set environment variables:
 
-settings = Settings()
+```bash
+JWT_SECRET_KEY=your-secret-key
+JWT_ALGORITHM=HS256
+JWT_EXPIRE_MINUTES=30
 ```
 ```
 
-### 6. API Endpoints (if applicable)
+#### 5. API Reference (if applicable)
 ```markdown
-## API Endpoints
+## API Reference
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/v1/MODULE_ID/action` | Does something |
-| GET | `/api/v1/MODULE_ID/items` | Lists items |
+### POST /api/v1/auth/login
+
+Authenticate with username/password and receive a JWT token.
+
+**Request:**
+```json
+{
+  "username": "string",
+  "password": "string"
+}
 ```
 
-### 7. Examples
+**Response:**
+```json
+{
+  "access_token": "string",
+  "token_type": "bearer"
+}
+```
+```
+
+#### 6. Examples
 ```markdown
 ## Examples
 
-### Minimal Setup
+### Full integration example
+
 ```python
-# In your FastAPI main.py
-from your_project.path.to.modules.MODULE_ID import create_router
+from fastapi import FastAPI, Depends
+from your_project.modules.auth_jwt import router as auth_router
+from your_project.modules.auth_jwt.dependencies import get_current_user
 
-app.include_router(create_router())
+app = FastAPI()
+app.include_router(auth_router)
+
+@app.get("/api/v1/protected")
+async def protected_route(user = Depends(get_current_user)):
+    return {"message": f"Hello {user.username}"}
 ```
 
-### Advanced Usage
+### Custom token expiry
+
 ```python
-# Custom configuration
-from your_project.path.to.modules.MODULE_ID import CustomService
+from your_project.modules.auth_jwt.config import Settings
 
-service = CustomService(custom_param=True)
+settings = Settings(
+    access_token_expire_minutes=60,
+    refresh_token_expire_days=7
+)
 ```
 ```
 
-### 8. Testing
+#### 7. Testing
 ```markdown
 ## Testing
 
-### Unit Tests
-```bash
-# FastAPI - run from your project
-pytest path/to/tests/modules/MODULE_ID/test_service.py
+Run module tests:
 
-# Next.js - run from your project
-pnpm test MODULE_ID
+```bash
+pytest tests/modules/auth_jwt/
 ```
 
-### Test Coverage
-- [ ] Service layer
-- [ ] API endpoints
-- [ ] Error handling
-- [ ] Edge cases
+Or test manually:
+
+```bash
+# Get a token
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test","password":"test"}'
+
+# Use the token
+curl http://localhost:8000/api/v1/protected \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+```
+
+---
+
+## ✅ module.yml Template
+
+Copy this template for new `module.yml` files:
+
+```yaml
+id: {{MODULE_ID}}
+name: {{Human-readable name}}
+framework: {{fastapi|nextjs}}
+category: {{Category}}
+status: {{stable|beta|experimental}}
+version: 1.0.0
+description: |
+  {{Brief description of module purpose}}
+
+dependencies:
+  python: {{Python dependencies or []}}
+  npm: {{npm dependencies or []}}
+
+env_vars: {{Environment variables or {}}}
+
+endpoints: {{Endpoint list or []}}
+
+files: {{File list}}
+
+auto_register: {{true|false}}
+router_prefix: {{prefix|null}}
 ```
 
 ---
 
 ## ✅ README.md Template
 
-Copy this template for new modules:
+Copy this template for new `README.md` files:
 
 ```markdown
 # Module: {{MODULE_ID}}
 
-**Framework**: {{fastapi|nextjs}}
-**Category**: {{Category}}
-**Status**: {{stable|beta|experimental}}
+{{One-line description}}
 
 ---
 
-## Description
+## Features
 
-{{Brief description of module purpose}}
-
-## Dependencies
-
-### {{Python|npm}} Packages
-{{List of dependencies}}
-
-### Environment Variables
-{{Environment variables if any}}
+- {{Feature 1}}
+- {{Feature 2}}
+- {{Feature 3}}
 
 ---
 
-## Installation
+## Quick Start
 
-{{Framework-specific installation instructions}}
+### Install dependencies
+```bash
+{{uv add or pnpm add commands}}
+```
+
+### Register the module
+```{{python|typescript}}
+{{Registration code}}
+```
 
 ---
 
 ## Usage
 
-{{Code examples}}
+{{Usage examples}}
 
 ---
 
-## API Endpoints (if applicable)
+## API Reference (if applicable)
 
-{{Endpoint table}}
+{{Endpoint documentation}}
 
 ---
 
 ## Examples
 
-{{Usage examples}}
+{{Advanced usage examples}}
 
 ---
 
@@ -307,14 +450,15 @@ def register(app):
 
 Before committing a module:
 
-- [ ] `README.md` exists with all required sections
+- [ ] `module.yml` exists with all required fields (id, name, framework, category, status, version, description, dependencies, env_vars, endpoints, files)
+- [ ] `README.md` exists with human-readable documentation
 - [ ] Module ID follows kebab-case convention
 - [ ] Category is correctly classified
-- [ ] All dependencies are documented
-- [ ] Installation instructions are clear
-- [ ] Usage examples are provided
-- [ ] Environment variables are documented (if any)
-- [ ] API endpoints are documented (if any)
-- [ ] __init__.py follows the standard format
+- [ ] All dependencies are documented in `module.yml`
+- [ ] Usage examples are provided in `README.md`
+- [ ] Environment variables are documented in `module.yml` (if any)
+- [ ] API endpoints are documented in `module.yml` (if any)
+- [ ] Files list in `module.yml` matches actual module contents
+- [ ] `__init__.py` follows the standard format
 - [ ] Module is tested
 - [ ] Module does not break existing functionality
